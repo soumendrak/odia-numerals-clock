@@ -319,6 +319,24 @@
   let is24h = true;
   let showWords = false;
 
+  // ─── localStorage persistence ───
+  function loadPrefs() {
+    try {
+      const saved = localStorage.getItem('odia_clock_prefs');
+      if (saved) {
+        const prefs = JSON.parse(saved);
+        if (typeof prefs.is24h === 'boolean') is24h = prefs.is24h;
+        if (typeof prefs.showWords === 'boolean') showWords = prefs.showWords;
+      }
+    } catch (e) { /* ignore */ }
+  }
+
+  function savePrefs() {
+    try {
+      localStorage.setItem('odia_clock_prefs', JSON.stringify({ is24h, showWords }));
+    } catch (e) { /* ignore */ }
+  }
+
   const clockEl = document.getElementById('clock');
   const dayEl   = document.getElementById('day');
   const dateEl  = document.getElementById('date');
@@ -406,6 +424,7 @@
     is24h = !is24h;
     this.classList.toggle('active');
     this.textContent = is24h ? '୨୪-ଘଣ୍ଟା' : '୧୨-ଘଣ୍ଟା';
+    savePrefs();
     render();
   });
 
@@ -413,10 +432,22 @@
   btnWrd.addEventListener('click', function() {
     showWords = !showWords;
     this.classList.toggle('active');
+    savePrefs();
     render();
   });
 
   // ─── Kick off ───
+  loadPrefs();
+
+  // Apply loaded preferences to UI
+  if (!is24h) {
+    btnFmt.classList.remove('active');
+    btnFmt.textContent = '୧୨-ଘଣ୍ଟା';
+  }
+  if (showWords) {
+    btnWrd.classList.add('active');
+  }
+
   render();
   setInterval(render, 1000);
 })();
